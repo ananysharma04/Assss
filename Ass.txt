@@ -1,0 +1,415 @@
+
+REPORT zoo_alv_ida_assignment3.
+
+TYPE-POOLS: icon.
+
+TABLES: vbak.
+
+*---------------------------------------------------------------------*
+* SELECTION SCREEN
+*---------------------------------------------------------------------*
+
+SELECT-OPTIONS:
+  s_vbeln FOR vbak-vbeln.
+
+PARAMETERS:
+  p_auart TYPE vbak-auart OBLIGATORY.
+
+*---------------------------------------------------------------------*
+* CLASS DEFINITION
+*---------------------------------------------------------------------*
+
+CLASS lcl_sales_report DEFINITION.
+
+  PUBLIC SECTION.
+
+    METHODS:
+
+      constructor,
+
+      display,
+
+      show_items
+        IMPORTING
+          iv_vbeln TYPE vbak-vbeln,
+
+      handle_double_click
+        FOR EVENT double_click
+        OF if_salv_gui_table_display_opt
+        IMPORTING
+          ev_field_name
+          eo_row_data,
+
+      handle_toolbar
+        FOR EVENT function_selected
+        OF if_salv_gui_toolbar_ida
+        IMPORTING
+          ev_fcode.
+
+  PRIVATE SECTION.
+
+    DATA:
+      mo_ida             TYPE REF TO if_salv_gui_table_ida,
+      mo_display_options TYPE REF TO if_salv_gui_table_display_opt,
+      mo_toolbar         TYPE REF TO if_salv_gui_toolbar_ida,
+      mo_selection       TYPE REF TO if_salv_gui_selection_ida.
+
+ENDCLASS.
+
+*---------------------------------------------------------------------*
+* CLASS IMPLEMENTATION
+*---------------------------------------------------------------------*
+
+CLASS lcl_sales_report IMPLEMENTATION.
+
+*---------------------------------------------------------------------*
+* CONSTRUCTOR: CREATE MAIN IDA OBJECT
+*---------------------------------------------------------------------*
+
+  METHOD constructor.
+
+    TRY.
+
+        mo_ida = cl_salv_gui_table_ida=>create(
+          iv_table_name = 'VBAK'
+        ).
+
+      CATCH cx_root INTO DATA(lx_create).
+
+        MESSAGE lx_create->get_text( ) TYPE 'E'.
+
+    ENDTRY.
+
+  ENDMETHOD.
+
+*---------------------------------------------------------------------*
+* DISPLAY MAIN VBAK ALV
+*---------------------------------------------------------------------*
+
+  METHOD display.
+
+    TRY.
+
+*---------------------------------------------------------------------*
+* 1. CREATE RANGE COLLECTOR
+*---------------------------------------------------------------------*
+
+        DATA(lo_collector) =
+          NEW cl_salv_range_tab_collector( ).
+
+*---------------------------------------------------------------------*
+* 2. ADD VBELN SELECT OPTIONS
+*---------------------------------------------------------------------*
+
+        IF s_vbeln[] IS NOT INITIAL.
+
+          lo_collector->add_ranges_for_name(
+            iv_name   = 'VBELN'
+            it_ranges = s_vbeln[]
+          ).
+
+        ENDIF.
+
+*---------------------------------------------------------------------*
+* 3. ADD AUART PARAMETER
+*---------------------------------------------------------------------*
+
+        DATA lt_auart TYPE RANGE OF vbak-auart.
+
+        lt_auart = VALUE #(
+          ( sign   = 'I'
+            option = 'EQ'
+            low    = p_auart )
+        ).
+
+        lo_collector->add_ranges_for_name(
+          iv_name   = 'AUART'
+          it_ranges = lt_auart
+        ).
+
+*---------------------------------------------------------------------*
+* 4. GET COLLECTED RANGES
+*---------------------------------------------------------------------*
+
+        lo_collector->get_collected_ranges(
+          IMPORTING
+            et_named_ranges = DATA(lt_ranges)
+        ).
+
+*---------------------------------------------------------------------*
+* 5. SET FILTER CONDITIONS
+*---------------------------------------------------------------------*
+
+        mo_ida->set_select_options(
+          it_ranges = lt_ranges
+        ).
+
+*---------------------------------------------------------------------*
+* 6. ENABLE TEXT SEARCH
+*---------------------------------------------------------------------*
+
+        mo_ida->standard_functions( )->set_text_search_active(
+          abap_true
+        ).
+
+*---------------------------------------------------------------------*
+* 7. ENABLE SINGLE ROW SELECTION
+*---------------------------------------------------------------------*
+
+        mo_selection = mo_ida->selection( ).
+
+        mo_selection->set_selection_mode(
+          iv_mode = if_salv_gui_selection_ida=>cs_selection_mode-single
+        ).
+
+*---------------------------------------------------------------------*
+* 8. ENABLE DOUBLE CLICK EVENT
+*---------------------------------------------------------------------*
+
+        mo_display_options = mo_ida->display_options( ).
+
+        mo_display_options->enable_double_click( ).
+
+        SET HANDLER me->handle_double_click
+          FOR mo_display_options.
+
+*---------------------------------------------------------------------*
+* 9. ADD CUSTOM TOOLBAR BUTTON
+*---------------------------------------------------------------------*
+
+        mo_toolbar = mo_ida->toolbar( ).
+
+        mo_toolbar->add_button(
+          iv_fcode     = 'SHOWITEMS'
+          iv_icon      = icon_display
+          iv_text      = 'Show Items'
+          iv_quickinfo = 'Display Sales Document Items'
+        ).
+
+*---------------------------------------------------------------------*
+* 10. REGISTER TOOLBAR EVENT
+*---------------------------------------------------------------------*
+
+        SET HANDLER me->handle_toolbar
+          FOR mo_toolbar.
+
+*---------------------------------------------------------------------*
+* 11. ENABLE LAYOUT PERSISTENCE
+*---------------------------------------------------------------------*
+
+        mo_ida->layout_persistence( )->set_persistence_options(
+
+          is_persistence_key = VALUE #(
+            report_name = sy-repid
+          )
+
+          i_global_save_allowed        = abap_false
+          i_user_specific_save_allowed = abap_true
+
+        ).
+
+*---------------------------------------------------------------------*
+* 12. ENABLE LAYOUT DROPDOWN
+*---------------------------------------------------------------------*
+
+        mo_toolbar->enable_listbox_for_layouts( ).
+
+*---------------------------------------------------------------------*
+* 13. DISPLAY MAIN ALV IN FULLSCREEN
+*---------------------------------------------------------------------*
+
+        mo_ida->fullscreen( )->display( ).
+
+      CATCH cx_root INTO DATA(lx_display).
+
+        MESSAGE lx_display->get_text( ) TYPE 'I'.
+
+    ENDTRY.
+
+  ENDMETHOD.
+
+*---------------------------------------------------------------------*
+* DOUBLE CLICK EVENT HANDLER
+*---------------------------------------------------------------------*
+
+  METHOD handle_double_click.
+
+    DATA ls_vbak TYPE vbak.
+
+    TRY.
+
+        "Read the clicked row
+
+        eo_row_data->get_row_data(
+
+          EXPORTING
+            iv_request_type =
+              if_salv_gui_selection_ida=>cs_request_type-all_fields
+
+          IMPORTING
+            es_row = ls_vbak
+
+        ).
+
+        "Call common method
+
+        me->show_items(
+          iv_vbeln = ls_vbak-vbeln
+        ).
+
+      CATCH cx_root INTO DATA(lx_double).
+
+        MESSAGE lx_double->get_text( ) TYPE 'I'.
+
+    ENDTRY.
+
+  ENDMETHOD.
+
+*---------------------------------------------------------------------*
+* CUSTOM TOOLBAR EVENT HANDLER
+*---------------------------------------------------------------------*
+
+  METHOD handle_toolbar.
+
+    DATA ls_vbak TYPE vbak.
+
+    CASE ev_fcode.
+
+      WHEN 'SHOWITEMS'.
+
+        TRY.
+
+            "Check whether a row is selected
+
+            IF mo_selection->is_row_selected( ) = abap_false.
+
+              MESSAGE 'Please select a sales document first'
+                TYPE 'I'.
+
+              RETURN.
+
+            ENDIF.
+
+            "Get selected row
+
+            mo_selection->get_selected_row(
+
+              EXPORTING
+                iv_request_type =
+                  if_salv_gui_selection_ida=>cs_request_type-all_fields
+
+              IMPORTING
+                es_row = ls_vbak
+
+            ).
+
+            "Call the SAME method used by double click
+
+            me->show_items(
+              iv_vbeln = ls_vbak-vbeln
+            ).
+
+          CATCH cx_root INTO DATA(lx_toolbar).
+
+            MESSAGE lx_toolbar->get_text( ) TYPE 'I'.
+
+        ENDTRY.
+
+    ENDCASE.
+
+  ENDMETHOD.
+
+*---------------------------------------------------------------------*
+* FETCH VBAP AND DISPLAY POPUP
+*---------------------------------------------------------------------*
+
+  METHOD show_items.
+
+    DATA:
+      lt_vbap   TYPE STANDARD TABLE OF vbap,
+      lo_popup  TYPE REF TO cl_salv_table.
+
+*---------------------------------------------------------------------*
+* 1. FETCH VBAP RECORDS
+*---------------------------------------------------------------------*
+
+    SELECT *
+      FROM vbap
+      INTO TABLE @lt_vbap
+      WHERE vbeln = @iv_vbeln.
+
+*---------------------------------------------------------------------*
+* 2. CHECK WHETHER DATA EXISTS
+*---------------------------------------------------------------------*
+
+    IF lt_vbap IS INITIAL.
+
+      MESSAGE 'No item records found for this sales document'
+        TYPE 'I'.
+
+      RETURN.
+
+    ENDIF.
+
+*---------------------------------------------------------------------*
+* 3. CREATE POPUP ALV
+*---------------------------------------------------------------------*
+
+    TRY.
+
+        cl_salv_table=>factory(
+
+          IMPORTING
+            r_salv_table = lo_popup
+
+          CHANGING
+            t_table = lt_vbap
+
+        ).
+
+*---------------------------------------------------------------------*
+* 4. ENABLE STANDARD ALV FUNCTIONS
+*---------------------------------------------------------------------*
+
+        lo_popup->get_functions( )->set_all(
+          abap_true
+        ).
+
+*---------------------------------------------------------------------*
+* 5. SET POPUP DIMENSIONS
+*---------------------------------------------------------------------*
+
+        lo_popup->set_screen_popup(
+
+          start_column = 10
+          end_column   = 120
+          start_line   = 5
+          end_line     = 25
+
+        ).
+
+*---------------------------------------------------------------------*
+* 6. DISPLAY VBAP POPUP
+*---------------------------------------------------------------------*
+
+        lo_popup->display( ).
+
+      CATCH cx_salv_msg INTO DATA(lx_popup).
+
+        MESSAGE lx_popup->get_text( ) TYPE 'I'.
+
+    ENDTRY.
+
+  ENDMETHOD.
+
+ENDCLASS.
+
+*---------------------------------------------------------------------*
+* START OF SELECTION
+*---------------------------------------------------------------------*
+
+START-OF-SELECTION.
+
+  DATA(lo_report) = NEW lcl_sales_report( ).
+
+  lo_report->display( ).
