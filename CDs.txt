@@ -1,0 +1,61 @@
+
+@EndUserText.label: 'Sales Order Analysis'
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+
+define view entity ZC_SO_ANALYSIS
+  as select from ZI_SO_ITEM as Item
+{
+    key Item.SalesOrder,
+    key Item.ItemNo,
+
+        Item.Material,
+        Item.ItemDescription,
+        Item.OrderQuantity,
+        Item.SalesUnit,
+        Item.NetValue,
+
+        /* I. Total item value */
+        @Semantics.amount.currencyCode: '_Header.DocumentCurrency'
+        cast(
+          Item.OrderQuantity * Item.NetPrice
+          as abap.curr(15,2)
+        ) as TotalPrice,
+
+        /* II. Categorize the item */
+        case
+          when Item.OrderQuantity * Item.NetPrice < 5000
+            then 'Low Value'
+
+          when Item.OrderQuantity * Item.NetPrice <= 20000
+            then 'Medium Value'
+
+          else 'High Value'
+        end as ValueCategory,
+
+        /* III. Sales order + item number */
+        concat(
+          concat( Item.SalesOrder, '-' ),
+          Item.ItemNo
+        ) as DocitemKey,
+
+        /* IV. Uppercase first 20 characters */
+        upper(
+          substring( Item.ItemDescription, 1, 20 )
+        ) as DescriptionShort,
+
+        /* V. Number of days since creation */
+        dats_days_between(
+          Item._Header.CreatedOn,
+          $session.system_date
+        ) as AgeInDays,
+
+        /* VI. Header creation date + 14 days */
+        dats_add_days(
+          Item._Header.CreatedOn,
+          14,
+          'FAIL'
+        ) as FollowUpDate,
+
+        Item._Header
+}
+
