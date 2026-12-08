@@ -1,0 +1,27 @@
+
+@ClientDependent: true
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+
+define table function Z_SD_TF_SALES_ORDER
+  with parameters
+
+    @Environment.systemField: #CLIENT
+    p_client : abap.clnt,
+
+    p_filter : abap.char(5000)
+
+  returns
+  {
+    client : abap.clnt;
+    vbeln  : abap.char(10);
+    posnr  : abap.numc(6);
+    matnr  : abap.char(40);
+    kwmeng : abap.quan(13,3);
+    erdat  : abap.dats;
+    netwr  : abap.curr(15,2);
+    kunnr  : abap.char(10);
+    regio  : abap.char(3);
+  }
+
+  implemented by method
+    ZCL_SD_SALES_ORDER_AMDP=>GET_SALES_ORDERS;
