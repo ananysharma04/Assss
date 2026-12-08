@@ -1,0 +1,83 @@
+
+REPORT z_sd_sales_order_amdp.
+
+*---------------------------------------------------------------------*
+* TYPES AND DATA
+*---------------------------------------------------------------------*
+
+TYPES: BEGIN OF zsds_sales_order,
+         vbeln  TYPE vbeln_va,
+         posnr  TYPE posnr_va,
+         matnr  TYPE matnr,
+         kwmeng TYPE kwmeng,
+         erdat  TYPE erdat,
+         netwr  TYPE netwr,
+         kunnr  TYPE kunnr,
+         regio  TYPE regio,
+       END OF zsds_sales_order.
+
+DATA:
+  gt_sales_orders TYPE STANDARD TABLE OF zsds_sales_order
+                       WITH EMPTY KEY,
+  gv_filter       TYPE c LENGTH 5000.
+
+*---------------------------------------------------------------------*
+* SELECTION SCREEN
+*---------------------------------------------------------------------*
+
+SELECTION-SCREEN BEGIN OF BLOCK b1 WITH FRAME TITLE TEXT-001.
+
+  SELECT-OPTIONS:
+    s_erdat FOR sy-datum,
+    s_matnr FOR mara-matnr,
+    s_vbeln FOR vbak-vbeln.
+
+SELECTION-SCREEN END OF BLOCK b1.
+
+*---------------------------------------------------------------------*
+* MAIN PROCESSING
+*---------------------------------------------------------------------*
+
+START-OF-SELECTION.
+
+  "Combine all selection ranges into one filter
+  gv_filter = cl_shdb_seltab=>combine_seltabs(
+    it_named_seltabs = VALUE #(
+      ( name = 'ERDAT' dref = REF #( s_erdat[] ) )
+      ( name = 'MATNR' dref = REF #( s_matnr[] ) )
+      ( name = 'VBELN' dref = REF #( s_vbeln[] ) )
+    )
+  ).
+
+  "Fetch records from CDS Table Function
+  SELECT *
+    FROM z_sd_tf_sales_order(
+      p_client = @sy-mandt,
+      p_filter = @gv_filter
+    )
+    INTO CORRESPONDING FIELDS OF TABLE @gt_sales_orders.
+
+  IF gt_sales_orders IS INITIAL.
+    MESSAGE 'No sales order records found' TYPE 'S'
+      DISPLAY LIKE 'E'.
+    RETURN.
+  ENDIF.
+
+  "Display ALV
+  TRY.
+
+      cl_salv_table=>factory(
+        IMPORTING
+          r_salv_table = DATA(lo_alv)
+        CHANGING
+          t_table      = gt_sales_orders
+      ).
+
+      lo_alv->get_functions( )->set_all( abap_true ).
+      lo_alv->get_columns( )->set_optimize( abap_true ).
+      lo_alv->display( ).
+
+    CATCH cx_salv_msg INTO DATA(lx_error).
+      MESSAGE lx_error->get_text( ) TYPE 'E'.
+
+  ENDTRY.
