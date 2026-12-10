@@ -1,0 +1,30 @@
+
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'Equipment Request Consumption'
+
+@Metadata.allowExtensions: true
+
+define root view entity ZC_EQUIP_REQ21
+  as projection on ZI_EQUIP_REQ21
+{
+  key RequestUUID,
+
+      RequestTitle,
+      EmployeeName,
+      EquipmentType,
+
+      Quantity,
+      EstimatedUnitCost,
+      TotalEstimatedCost,
+
+      RequestedDeliveryDate,
+
+      Status,
+      Comments,
+
+      CreatedBy,
+      CreatedAt,
+      LastChangedBy,
+      LastChangedAt,
+      LocalLastChangedAt
+}
