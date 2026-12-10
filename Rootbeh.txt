@@ -1,0 +1,60 @@
+
+managed implementation in class ZBP_I_EQUIP_REQ21 unique;
+strict ( 2 );
+
+define behavior for ZI_EQUIP_REQ21 alias EquipmentRequest
+persistent table zeq_req21
+lock master
+etag master LocalLastChangedAt
+{
+  create;
+  update;
+  delete;
+
+  field ( numbering : managed, readonly ) RequestUUID;
+
+  field ( readonly )
+    TotalEstimatedCost,
+    Status,
+    CreatedBy,
+    CreatedAt,
+    LastChangedBy,
+    LastChangedAt,
+    LocalLastChangedAt;
+
+  determination setDefaults on modify
+  {
+    create;
+  }
+
+  determination calculateTotal on modify
+  {
+    create;
+    field Quantity, EstimatedUnitCost;
+  }
+
+  validation validateData on save
+  {
+    create;
+    update;
+  }
+
+  mapping for zeq_req21
+  {
+    RequestUUID           = request_uuid;
+    RequestTitle          = request_title;
+    EmployeeName          = employee_name;
+    EquipmentType         = equipment_type;
+    Quantity              = quantity;
+    EstimatedUnitCost     = estimated_unit_cost;
+    TotalEstimatedCost    = total_estimated_cost;
+    RequestedDeliveryDate = requested_delivery_date;
+    Status                = status;
+    Comments              = comments;
+    CreatedBy             = created_by;
+    CreatedAt             = created_at;
+    LastChangedBy         = last_changed_by;
+    LastChangedAt         = last_changed_at;
+    LocalLastChangedAt    = local_last_changed_at;
+  }
+}
