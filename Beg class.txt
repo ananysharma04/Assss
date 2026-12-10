@@ -1,0 +1,228 @@
+
+CLASS lhc_EquipmentRequest DEFINITION
+  INHERITING FROM cl_abap_behavior_handler.
+
+  PRIVATE SECTION.
+
+    METHODS setDefaults
+      FOR DETERMINE ON MODIFY
+      IMPORTING keys
+      FOR EquipmentRequest~setDefaults.
+
+    METHODS calculateTotal
+      FOR DETERMINE ON MODIFY
+      IMPORTING keys
+      FOR EquipmentRequest~calculateTotal.
+
+    METHODS validateData
+      FOR VALIDATE ON SAVE
+      IMPORTING keys
+      FOR EquipmentRequest~validateData.
+
+ENDCLASS.
+
+
+CLASS lhc_EquipmentRequest IMPLEMENTATION.
+
+*--------------------------------------------------------------------*
+* 1. SET DEFAULT STATUS
+*--------------------------------------------------------------------*
+
+  METHOD setDefaults.
+
+    MODIFY ENTITIES OF zi_equip_req21 IN LOCAL MODE
+      ENTITY EquipmentRequest
+      UPDATE FIELDS ( Status )
+      WITH VALUE #(
+        FOR key IN keys
+        (
+          %tky = key-%tky
+          Status = 'NEW'
+        )
+      ).
+
+  ENDMETHOD.
+
+
+*--------------------------------------------------------------------*
+* 2. CALCULATE TOTAL ESTIMATED COST
+*--------------------------------------------------------------------*
+
+  METHOD calculateTotal.
+
+    READ ENTITIES OF zi_equip_req21 IN LOCAL MODE
+      ENTITY EquipmentRequest
+      FIELDS (
+        Quantity
+        EstimatedUnitCost
+      )
+      WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_requests).
+
+    MODIFY ENTITIES OF zi_equip_req21 IN LOCAL MODE
+      ENTITY EquipmentRequest
+      UPDATE FIELDS ( TotalEstimatedCost )
+      WITH VALUE #(
+        FOR ls_request IN lt_requests
+        (
+          %tky = ls_request-%tky
+          TotalEstimatedCost =
+            ls_request-Quantity *
+            ls_request-EstimatedUnitCost
+        )
+      ).
+
+  ENDMETHOD.
+
+
+*--------------------------------------------------------------------*
+* 3. VALIDATE DATA
+*--------------------------------------------------------------------*
+
+  METHOD validateData.
+
+    READ ENTITIES OF zi_equip_req21 IN LOCAL MODE
+      ENTITY EquipmentRequest
+      FIELDS (
+        RequestTitle
+        EmployeeName
+        EquipmentType
+        Quantity
+        EstimatedUnitCost
+        RequestedDeliveryDate
+      )
+      WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_requests).
+
+    DATA lv_today TYPE d.
+
+    lv_today = cl_abap_context_info=>get_system_date( ).
+
+    LOOP AT lt_requests INTO DATA(ls_request).
+
+      DATA(lv_invalid) = abap_false.
+
+* Mandatory: Request Title
+
+      IF ls_request-RequestTitle IS INITIAL.
+
+        lv_invalid = abap_true.
+
+        APPEND VALUE #(
+          %tky = ls_request-%tky
+          %msg = new_message(
+            id = 'ZEQ_REQ21'
+            number = '001'
+            severity = if_abap_behv_message=>severity-error
+          )
+        ) TO reported-equipmentrequest.
+
+      ENDIF.
+
+
+* Mandatory: Employee Name
+
+      IF ls_request-EmployeeName IS INITIAL.
+
+        lv_invalid = abap_true.
+
+        APPEND VALUE #(
+          %tky = ls_request-%tky
+          %msg = new_message(
+            id = 'ZEQ_REQ21'
+            number = '002'
+            severity = if_abap_behv_message=>severity-error
+          )
+        ) TO reported-equipmentrequest.
+
+      ENDIF.
+
+
+* Mandatory: Equipment Type
+
+      IF ls_request-EquipmentType IS INITIAL.
+
+        lv_invalid = abap_true.
+
+        APPEND VALUE #(
+          %tky = ls_request-%tky
+          %msg = new_message(
+            id = 'ZEQ_REQ21'
+            number = '003'
+            severity = if_abap_behv_message=>severity-error
+          )
+        ) TO reported-equipmentrequest.
+
+      ENDIF.
+
+
+* Quantity must be greater than zero
+
+      IF ls_request-Quantity <= 0.
+
+        lv_invalid = abap_true.
+
+        APPEND VALUE #(
+          %tky = ls_request-%tky
+          %msg = new_message(
+            id = 'ZEQ_REQ21'
+            number = '004'
+            severity = if_abap_behv_message=>severity-error
+          )
+        ) TO reported-equipmentrequest.
+
+      ENDIF.
+
+
+* Unit cost cannot be negative
+
+      IF ls_request-EstimatedUnitCost < 0.
+
+        lv_invalid = abap_true.
+
+        APPEND VALUE #(
+          %tky = ls_request-%tky
+          %msg = new_message(
+            id = 'ZEQ_REQ21'
+            number = '005'
+            severity = if_abap_behv_message=>severity-error
+          )
+        ) TO reported-equipmentrequest.
+
+      ENDIF.
+
+
+* Delivery date cannot be in the past
+
+      IF ls_request-RequestedDeliveryDate IS NOT INITIAL
+         AND ls_request-RequestedDeliveryDate < lv_today.
+
+        lv_invalid = abap_true.
+
+        APPEND VALUE #(
+          %tky = ls_request-%tky
+          %msg = new_message(
+            id = 'ZEQ_REQ21'
+            number = '006'
+            severity = if_abap_behv_message=>severity-error
+          )
+        ) TO reported-equipmentrequest.
+
+      ENDIF.
+
+
+* Mark invalid record
+
+      IF lv_invalid = abap_true.
+
+        APPEND VALUE #(
+          %tky = ls_request-%tky
+        ) TO failed-equipmentrequest.
+
+      ENDIF.
+
+    ENDLOOP.
+
+  ENDMETHOD.
+
+ENDCLASS.
