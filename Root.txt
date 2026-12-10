@@ -1,0 +1,38 @@
+
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'Equipment Request Interface'
+@Metadata.allowExtensions: true
+
+define root view entity ZI_EQUIP_REQ21
+  as select from zeq_req21
+{
+  key request_uuid as RequestUUID,
+
+      request_title as RequestTitle,
+      employee_name as EmployeeName,
+      equipment_type as EquipmentType,
+
+      quantity as Quantity,
+      estimated_unit_cost as EstimatedUnitCost,
+      total_estimated_cost as TotalEstimatedCost,
+
+      requested_delivery_date as RequestedDeliveryDate,
+
+      status as Status,
+      comments as Comments,
+
+      @Semantics.user.createdBy: true
+      created_by as CreatedBy,
+
+      @Semantics.systemDateTime.createdAt: true
+      created_at as CreatedAt,
+
+      @Semantics.user.lastChangedBy: true
+      last_changed_by as LastChangedBy,
+
+      @Semantics.systemDateTime.lastChangedAt: true
+      last_changed_at as LastChangedAt,
+
+      @Semantics.systemDateTime.localInstanceLastChangedAt: true
+      local_last_changed_at as LocalLastChangedAt
+}
