@@ -18,6 +18,15 @@ CLASS lhc_EquipmentRequest DEFINITION
       FOR VALIDATE ON SAVE
       IMPORTING keys
       FOR EquipmentRequest~validateData.
+METHODS get_global_authorizations
+
+      FOR GLOBAL AUTHORIZATION
+
+      IMPORTING REQUEST requested_authorizations
+
+      FOR EquipmentRequest
+
+      RESULT result.
 
 ENDCLASS.
 
