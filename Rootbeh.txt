@@ -1,11 +1,14 @@
 
+
 managed implementation in class ZBP_I_EQUIP_REQ21 unique;
 strict ( 2 );
+with draft;
 
 define behavior for ZI_EQUIP_REQ21 alias EquipmentRequest
-persistent table zeq_req21
+persistent table ZEQ_RE21
+draft table ZEQ_DRAFT21
 lock master
-etag master LocalLastChangedAt
+total etag LastChangedAt
 {
   create;
   update;
@@ -22,10 +25,7 @@ etag master LocalLastChangedAt
     LastChangedAt,
     LocalLastChangedAt;
 
-  determination setDefaults on modify
-  {
-    create;
-  }
+  determination setDefaults on modify { create; }
 
   determination calculateTotal on modify
   {
@@ -39,22 +39,28 @@ etag master LocalLastChangedAt
     update;
   }
 
-  mapping for zeq_req21
+  draft action Edit;
+  draft action Activate optimized;
+  draft action Discard;
+  draft action Resume;
+  draft determine action Prepare;
+
+  mapping for ZEQ_RE21
   {
-    RequestUUID           = request_uuid;
-    RequestTitle          = request_title;
-    EmployeeName          = employee_name;
-    EquipmentType         = equipment_type;
-    Quantity              = quantity;
-    EstimatedUnitCost     = estimated_unit_cost;
-    TotalEstimatedCost    = total_estimated_cost;
-    RequestedDeliveryDate = requested_delivery_date;
-    Status                = status;
-    Comments              = comments;
-    CreatedBy             = created_by;
-    CreatedAt             = created_at;
-    LastChangedBy         = last_changed_by;
-    LastChangedAt         = last_changed_at;
-    LocalLastChangedAt    = local_last_changed_at;
+    RequestUUID = REQUEST_UUID;
+    RequestTitle = REQUEST_TITLE;
+    EmployeeName = EMPLOYEE_NAME;
+    EquipmentType = EQUIPMENT_TYPE;
+    Quantity = QUANTITY;
+    EstimatedUnitCost = ESTIMATED_UNIT_COST;
+    TotalEstimatedCost = TOTAL_ESTIMATED_COST;
+    RequestedDeliveryDate = REQUESTED_DELIVERY_DATE;
+    Status = STATUS;
+    Comments = COMMENTS;
+    CreatedBy = CREATED_BY;
+    CreatedAt = CREATED_AT;
+    LastChangedBy = LAST_CHANGED_BY;
+    LastChangedAt = LAST_CHANGED_AT;
+    LocalLastChangedAt = LOCAL_LAST_CHANGED_AT;
   }
 }
