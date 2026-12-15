@@ -1,33 +1,17 @@
-@EndUserText.label: 'Material Plant Storage Details'
-@AccessControl.authorizationCheck: #NOT_REQUIRED
-
-define view entity ZCDSTR2026NNN_MATERIAL
+@EndUserText.label: 'Material plant data - table function'
+define table function ZCDSTF2026NNN_MATERIAL
   with parameters
-    p_matnr : matnr,
-    p_werks : werks
-
-  as select from marc as Plant
-
-    inner join makt as MaterialText
-      on MaterialText.matnr = Plant.matnr
-
-    inner join mard as Storage
-      on Storage.matnr = Plant.matnr
-     and Storage.werks = Plant.werks
-
+    p_material : matnr,
+    p_plant    : werks_d
+returns
 {
-  key Plant.matnr  as Material,
-  key Plant.werks  as Plant,
-
-      MaterialText.maktx as MaterialDescription,
-
-  key Storage.lgort as StorageLocation,
-
-      Plant.xchar as BatchManaged,
-      Plant.sernp as SerialNumberProfile,
-      Storage.labst as UnrestrictedStock
+  key Client              : abap.clnt;
+  key Material            : matnr;
+  key Plant               : werks_d;
+  key StorageLocation     : lgort_d;
+      MaterialDescription : maktx;
+      BatchManaged        : xchar;
+      SerialNumberProfile : serail;
+      UnrestrictedStock   : labst;
 }
-where
-      Plant.matnr = $parameters.p_matnr
-  and Plant.werks = $parameters.p_werks
-  and MaterialText.spras = $session.system_language
+implemented by method zcl_amdp_2026nnn=>get_material;
