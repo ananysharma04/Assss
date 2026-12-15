@@ -1,0 +1,18 @@
+AbapCatalog.viewEnhancementCategory: [#NONE]
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'Material plant details'
+define view entity ZCDSTR2026NNN_MATERIAL
+  with parameters
+    p_material : matnr,
+    p_plant    : werks_d
+  as select from ZCDSTF2026NNN_MATERIAL( p_material: $parameters.p_material,
+                                         p_plant:    $parameters.p_plant )
+{
+  key Material,
+  key Plant,
+  key StorageLocation,
+      MaterialDescription,
+      BatchManaged,
+      SerialNumberProfile,
+      UnrestrictedStock
+}
