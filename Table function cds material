@@ -1,0 +1,33 @@
+@EndUserText.label: 'Material Plant Storage Details'
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+
+define view entity ZCDSTR2026NNN_MATERIAL
+  with parameters
+    p_matnr : matnr,
+    p_werks : werks
+
+  as select from marc as Plant
+
+    inner join makt as MaterialText
+      on MaterialText.matnr = Plant.matnr
+
+    inner join mard as Storage
+      on Storage.matnr = Plant.matnr
+     and Storage.werks = Plant.werks
+
+{
+  key Plant.matnr  as Material,
+  key Plant.werks  as Plant,
+
+      MaterialText.maktx as MaterialDescription,
+
+  key Storage.lgort as StorageLocation,
+
+      Plant.xchar as BatchManaged,
+      Plant.sernp as SerialNumberProfile,
+      Storage.labst as UnrestrictedStock
+}
+where
+      Plant.matnr = $parameters.p_matnr
+  and Plant.werks = $parameters.p_werks
+  and MaterialText.spras = $session.system_language
