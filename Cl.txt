@@ -3,91 +3,87 @@
 * AMDP CLASS DEFINITION
 *---------------------------------------------------------------------*
 
-CLASS zcl_sd_sales_order_amdp DEFINITION
-  PUBLIC
-  FINAL
-  CREATE PUBLIC.
+CLASS zcl_amdp_2026nnn DEFINITION
+  PUBLIC FINAL CREATE PUBLIC.
 
   PUBLIC SECTION.
-
-    "HANA AMDP marker interface
     INTERFACES if_amdp_marker_hdb.
 
-    "CDS Table Function implementation method
-    CLASS-METHODS get_sales_orders
-      FOR TABLE FUNCTION z_sd_tf_sales_order.
+    TYPES: BEGIN OF ty_result,
+             material                TYPE matnr,
+             plant                   TYPE werks_d,
+             materialdescription     TYPE maktx,
+             storagelocation         TYPE lgort_d,
+             batchmanaged            TYPE xchar,
+             serialnumberprofile     TYPE serail,
+             unrestrictedstock       TYPE labst,
+             fiscalyearcurrentperiod TYPE lfgja,
+           END OF ty_result,
+           tt_result TYPE STANDARD TABLE OF ty_result WITH EMPTY KEY.
 
+    CLASS-METHODS get_material
+      FOR TABLE FUNCTION zcdstf2026nnn_material.
+
+    CLASS-METHODS get_material_fy
+      IMPORTING VALUE(iv_material) TYPE matnr
+                VALUE(iv_plant)    TYPE werks_d
+      EXPORTING VALUE(et_result)   TYPE tt_result.
 ENDCLASS.
 
 
-*---------------------------------------------------------------------*
-* AMDP CLASS IMPLEMENTATION
-*---------------------------------------------------------------------*
+CLASS zcl_amdp_2026nnn IMPLEMENTATION.
 
-CLASS zcl_sd_sales_order_amdp IMPLEMENTATION.
+  METHOD get_material BY DATABASE FUNCTION FOR HDB
+                      LANGUAGE SQLSCRIPT
+                      OPTIONS READ-ONLY
+                      USING marc mard makt.
 
-  METHOD get_sales_orders
-    BY DATABASE FUNCTION
-    FOR HDB
-    LANGUAGE SQLSCRIPT
-    OPTIONS READ-ONLY
-    USING
-      i_salesorder
-      i_salesorderitem
-      i_customer.
+    RETURN
+      SELECT marc.mandt  AS client,
+             marc.matnr  AS material,
+             marc.werks  AS plant,
+             mard.lgort  AS storagelocation,
+             makt.maktx  AS materialdescription,
+             marc.xchar  AS batchmanaged,
+             marc.sernp  AS serialnumberprofile,
+             mard.labst  AS unrestrictedstock
+        FROM marc
+       INNER JOIN mard
+          ON mard.mandt = marc.mandt
+         AND mard.matnr = marc.matnr
+         AND mard.werks = marc.werks
+        LEFT OUTER JOIN makt
+          ON makt.mandt = marc.mandt
+         AND makt.matnr = marc.matnr
+         AND makt.spras = SESSION_CONTEXT('LOCALE_SAP')
+       WHERE marc.mandt = SESSION_CONTEXT('CLIENT')
+         AND marc.matnr = :p_material
+         AND marc.werks = :p_plant
+       ORDER BY mard.labst;
+  ENDMETHOD.
 
-    "Temporary result table
-    DECLARE lt_result TABLE (
-      CLIENT NVARCHAR(3),
-      VBELN  NVARCHAR(10),
-      POSNR  NVARCHAR(6),
-      MATNR  NVARCHAR(40),
-      KWMENG DECIMAL(13,3),
-      ERDAT  NVARCHAR(8),
-      NETWR  DECIMAL(15,2),
-      KUNNR  NVARCHAR(10),
-      REGIO  NVARCHAR(3)
-    );
+  METHOD get_material_fy BY DATABASE PROCEDURE FOR HDB
+                         LANGUAGE SQLSCRIPT
+                         OPTIONS READ-ONLY
+                         USING zcdstf2026nnn_material mard.
 
-    "Fetch sales order header, item and customer details
-    lt_result =
-      SELECT
-        :p_client        AS CLIENT,
-        H.SalesOrder     AS VBELN,
-        I.SalesOrderItem AS POSNR,
-        I.Material       AS MATNR,
-        I.OrderQuantity  AS KWMENG,
-        H.CreationDate   AS ERDAT,
-        I.NetAmount      AS NETWR,
-        H.SoldToParty    AS KUNNR,
-        C.Region         AS REGIO
-
-      FROM i_salesorder AS H
-
-      INNER JOIN i_salesorderitem AS I
-        ON H.SalesOrder = I.SalesOrder
-
-      LEFT OUTER JOIN i_customer AS C
-        ON H.SoldToParty = C.Customer;
-
-    "Apply optional dynamic filters
-    IF :p_filter IS NULL OR LENGTH(:p_filter) = 0 THEN
-
-      RETURN
-        SELECT *
-        FROM :lt_result;
-
-    ELSE
-
-      RETURN
-        SELECT *
-        FROM APPLY_FILTER(
-          :lt_result,
-          :p_filter
-        );
-
-    END IF;
-
+    et_result =
+      SELECT cds.material,
+             cds.plant,
+             cds.materialdescription,
+             cds.storagelocation,
+             cds.batchmanaged,
+             cds.serialnumberprofile,
+             cds.unrestrictedstock,
+             mard.lfgja AS fiscalyearcurrentperiod
+        FROM zcdstf2026nnn_material( p_material => :iv_material,
+                                     p_plant    => :iv_plant ) AS cds
+       INNER JOIN mard
+          ON mard.mandt = cds.client
+         AND mard.matnr = cds.material
+         AND mard.werks = cds.plant
+         AND mard.lgort = cds.storagelocation
+       ORDER BY cds.unrestrictedstock;
   ENDMETHOD.
 
 ENDCLASS.
