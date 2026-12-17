@@ -13,15 +13,20 @@ define view entity ZI_TR2026021_MATSTOCK
     on T.matnr = C.matnr
    and T.spras = $session.system_language
 
+  association to parent ZI_TR2026021_MATERIAL as _Material
+    on $projection.Material = _Material.Material
+
 {
     key C.matnr as Material,
     key C.werks as Plant,
     key D.lgort as StorageLocation,
 
-        T.maktx as Description,
-        C.xchar as BatchManaged,
-        C.sernp as SerialProfile,
+    T.maktx as Description,
+    C.xchar as BatchManaged,
+    C.sernp as SerialProfile,
 
-        cast( D.labst as abap.dec(13,3) )
-          as UnrestrictedStock
+    cast( D.labst as abap.dec(13,3) )
+      as UnrestrictedStock,
+
+    _Material
 }
