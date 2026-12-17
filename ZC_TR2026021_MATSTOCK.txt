@@ -1,0 +1,28 @@
+
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'Storage Projection'
+
+define view entity ZC_TR2026021_MATSTOCK
+  as projection on ZI_TR2026021_MATSTOCK
+{
+    @UI.lineItem: [{ position: 10 }]
+    key Material,
+
+    @UI.lineItem: [{ position: 20 }]
+    key Plant,
+
+    @UI.lineItem: [{ position: 30 }]
+    key StorageLocation,
+
+    @UI.lineItem: [{ position: 40 }]
+    Description,
+
+    @UI.lineItem: [{ position: 50 }]
+    BatchManaged,
+
+    @UI.lineItem: [{ position: 60 }]
+    SerialProfile,
+
+    @UI.lineItem: [{ position: 70 }]
+    UnrestrictedStock
+}
