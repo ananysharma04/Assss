@@ -1,0 +1,34 @@
+
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'Material Projection'
+
+@UI.facet: [
+  {
+    id: 'Material',
+    type: #IDENTIFICATION_REFERENCE,
+    label: 'Material Details',
+    position: 10
+  },
+  {
+    id: 'Storage',
+    type: #LINEITEM_REFERENCE,
+    label: 'Storage Details',
+    position: 20,
+    targetElement: '_StorageDetails'
+  }
+]
+
+define root view entity ZC_TR2026021_MATERIAL
+  as projection on ZI_TR2026021_MATERIAL
+{
+    @UI.lineItem: [{ position: 10 }]
+    @UI.identification: [{ position: 10 }]
+    key Material,
+
+    @UI.lineItem: [{ position: 20 }]
+    @UI.identification: [{ position: 20 }]
+    MaterialType,
+
+    _StorageDetails : redirected to
+      ZC_TR2026021_MATSTOCK
+}
