@@ -1,0 +1,118 @@
+1. ZR_ALV_SELECTION_SCREEN.docx
+
+Test Case 1: Selection screen is displayed
+Test Condition: Positive
+Report: ZRTR2026021_MATERIAL_ALV
+Expected Result: The selection screen shows "Enter the material number" (required) and "Enter the plant number" (optional).
+
+Steps to reproduce:
+
+1. Open report ZRTR2026021_MATERIAL_ALV in SE38.
+2. Press F8 to execute.
+
+Screenshot 1: Report code in the ABAP editor
+Screenshot 2: Selection screen with both fields
+
+2. ZR_ALV_MATERIAL_ONLY.docx
+
+Test Case 2: Execute with a valid material only
+Test Condition: Positive
+Expected Result: The ALV grid shows the data of the material for all its plants and storage locations.
+
+Steps to reproduce:
+
+1. Enter a valid material number.
+2. Leave the plant empty.
+3. Press F8.
+
+Screenshot 1: Selection screen with the material entered
+Screenshot 2: ALV output grid
+
+3. ZR_ALV_MATERIAL_PLANT.docx
+
+Test Case 3: Execute with material and plant
+Test Condition: Positive
+Expected Result: The ALV grid shows only the rows of that material in that plant.
+
+Steps to reproduce:
+
+1. Enter a valid material number.
+2. Enter a valid plant.
+3. Press F8.
+
+Screenshot 1: Selection screen with material and plant entered
+Screenshot 2: ALV output showing only that plant
+
+4. ZR_ALV_DATA_VALIDATION.docx
+
+Test Case 4: ALV data matches the database
+Test Condition: Positive
+Expected Result: The values in the ALV match table MARD.
+
+Steps to reproduce:
+
+1. Run the report for a valid material.
+2. Note one row (plant, storage location, stock).
+3. Open table MARD in SE16N for the same material.
+4. Compare the values.
+
+Screenshot 1: ALV row with the values
+Screenshot 2: SE16N output of MARD with the same values
+
+5. ZR_ALV_TOOLBAR_FUNCTIONS.docx
+
+Test Case 5: ALV toolbar functions work
+Test Condition: Positive
+Expected Result: The grid is sorted and filtered correctly.
+
+Steps to reproduce:
+
+1. Run the report for a valid material.
+2. Sort one column using the toolbar.
+3. Apply a filter on another column.
+
+Screenshot 1: ALV sorted by a column
+Screenshot 2: ALV with a filter applied
+
+6. ZR_ALV_REQUIRED_FIELD.docx
+
+Test Case 6: Material number is left empty
+Test Condition: Negative
+Expected Result: The system asks to fill in the required field and the report does not run.
+
+Steps to reproduce:
+
+1. Leave the material number empty.
+2. Press F8.
+
+Screenshot 1: Selection screen with the empty material field
+Screenshot 2: Required-field message on the screen
+
+7. ZR_ALV_INVALID_MATERIAL.docx
+
+Test Case 7: Material does not exist
+Test Condition: Negative
+Expected Result: A message that no data or no material was found is shown, and no grid is displayed.
+
+Steps to reproduce:
+
+1. Enter a material number that does not exist.
+2. Press F8.
+
+Screenshot 1: Selection screen with the wrong material
+Screenshot 2: Message shown by the report
+
+8. ZR_ALV_INVALID_PLANT.docx
+
+Test Case 8: Plant does not match the material
+Test Condition: Negative
+Expected Result: A message that no data was found is shown, and no grid is displayed.
+
+Steps to reproduce:
+
+1. Enter a valid material number.
+2. Enter a plant where the material is not stored.
+3. Press F8.
+
+Screenshot 1: Selection screen with the material and wrong plant
+Screenshot 2: Message shown by the report
