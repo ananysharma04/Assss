@@ -1,22 +1,9 @@
-1. Client Impact
-Since joining the firm on November 2, I have demonstrated a strong commitment to learning, professional development, and building the technical capabilities required for effective client delivery. I successfully completed my post-hire training, cleared both Stage Gate examinations, and earned the SAP Certified – Positioning AI in the Autonomous Enterprise certification.
-As part of my mock project, I am developing an end-to-end, read-only SAP solution that integrates material and plant information with storage-location and stock details. The solution leverages CDS table functions, CDS views, AMDP database procedures, and ALV reporting to retrieve, process, and display relevant business data, with results sorted by unrestricted stock. Additionally, I am developing a RAP-based Fiori application with an OData V4 service to provide an interactive and user-friendly interface for accessing material information and corresponding storage details.
-I am also incorporating appropriate handling of scenarios where no matching data is available. This practical experience is strengthening my understanding of SAP technologies and preparing me to contribute effectively to client requirements and deliver quality solutions.
-2. Leadership & Teaming Impact
-I have adopted a structured and proactive approach towards learning, problem-solving, and applying SAP development concepts. Throughout my mock project, I have focused on understanding the complete development lifecycle, from data modelling and retrieval to backend processing, reporting, and Fiori application development.
-I am following the prescribed project naming conventions, development standards, and technical guidelines while ensuring that the solution meets the specified functional requirements. I have also focused on implementing the required material and plant selection parameters, establishing appropriate relationships between data models, and validating both successful data retrieval and no-data scenarios.
-Alongside technical development, I have demonstrated consistency, ownership, and dedication towards completing assigned learning objectives. Successfully clearing both Stage Gate examinations and obtaining the SAP certification reflect my commitment to continuous learning. I am continuing to develop the collaboration, adaptability, and problem-solving skills necessary to work effectively with colleagues and contribute to team success.
-3. Marketplace / Firm Impact
-My contributions so far have primarily focused on onboarding, technical upskilling, and developing practical SAP capabilities that align with the firm's technology and delivery requirements.
-By successfully completing post-hire training, clearing both Stage Gate assessments, and obtaining the SAP Certified – Positioning AI in the Autonomous Enterprise certification, I have established a strong foundation for further professional growth.
-Through my mock project, I am gaining hands-on experience across multiple SAP technologies, including CDS views, CDS table functions, AMDP, ALV reporting, and RAP-based Fiori application development. Integrating these technologies into a single business scenario is helping me understand how different SAP components work together to address practical enterprise requirements.
-This combination of structured learning and hands-on implementation is strengthening my technical proficiency and preparing me to contribute to future SAP engagements, project delivery, and broader firm initiatives.
-4. Metrics Impact
-Since joining on November 2, I have achieved the following measurable learning and development milestones:
-Post-hire training: Successfully completed the assigned post-hire training programme.
-Stage Gate assessments: Cleared 2 out of 2 Stage Gate examinations.
-Professional certification: Earned 1 SAP certification – Positioning AI in the Autonomous Enterprise.
-Technical development: Worked on a comprehensive SAP mock project involving CDS views, CDS table functions, AMDP, ALV reporting, and RAP-based Fiori application development.
-Business functionality: Implemented material and plant-based data retrieval, storage-location details, stock information, sorting based on unrestricted stock, and no-data scenario handling.
-Application development: Worked towards delivering a read-only RAP-based Fiori application exposed through an OData V4 service.
-The mock project is scheduled for completion on December 24. Overall, these achievements demonstrate consistent progress in technical learning, certification, and practical SAP development. My focus remains on completing the project successfully and translating the knowledge gained into meaningful contributions to future client engagements and firm objectives.
+Client Impact
+
+Since joining Deloitte in November 2026 in SAP Technology, Anany Sharma has actively participated in SAP ABAP and S/4HANA technical training, strengthening his understanding of enterprise application development and SAP technologies. As part of his S/4HANA capstone assignment, he developed a Material Stock Reporting solution involving a CDS View Entity with a CDS Table Function, AMDP database procedure, and an ALV report using the IDA approach. He also worked on a read-only RAP-based Fiori application with OData V4 service integration to display material details and corresponding storage information. This hands-on experience enhanced his technical capabilities in CDS, AMDP, ABAP, RAP, and Fiori development, strengthening his readiness for future client assignments.
+
+Leadership and Teaming Impact
+
+Throughout onboarding and technical training, Anany actively contributed to collaborative learning by sharing knowledge, discussing SAP ABAP and S/4HANA concepts, and helping peers understand technical challenges and resolve debugging issues. He demonstrated teamwork, willingness to learn, and a collaborative approach.
+
+He also participated in Deloitte’s Grow Green Impact Day, contributing to environmental and community-focused activities such as a treasure hunt, seed ball making, and nest making. Through these activities, he supported environmental awareness, biodiversity, and sustainability while demonstrating teamwork, collaboration, and social responsibility.
